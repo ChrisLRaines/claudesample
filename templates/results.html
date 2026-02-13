@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}Results - Search Query Analyzer{% endblock %}
+{% block step_upload %}text-green-600{% endblock %}
+{% block step_configure %}text-green-600{% endblock %}
+{% block step_results %}font-bold text-blue-600 bg-blue-50{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-5">
+            <p class="text-sm text-gray-500">Total Parsed</p>
+            <p class="text-3xl font-bold text-gray-900">{{ result.total_terms_parsed }}</p>
+        </div>
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-5">
+            <p class="text-sm text-gray-500">Analyzed</p>
+            <p class="text-3xl font-bold text-gray-900">{{ result.terms_analyzed }}</p>
+        </div>
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-5">
+            <p class="text-sm text-gray-500">Flagged</p>
+            <p class="text-3xl font-bold text-red-600">{{ result.flagged_terms|length }}</p>
+        </div>
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-5">
+            <p class="text-sm text-gray-500">Skipped (Low Volume)</p>
+            <p class="text-3xl font-bold text-gray-400">{{ result.skipped_low_volume }}</p>
+        </div>
+    </div>
+
+    <!-- Flag Breakdown -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-5">
+        <h2 class="font-semibold text-gray-800 mb-3">Flag Breakdown</h2>
+        <div class="flex flex-wrap items-center gap-6 text-sm">
+            <span class="flex items-center">
+                <span class="w-3 h-3 rounded-full bg-red-500 mr-2"></span>
+                Both Rules + AI: <span class="font-semibold ml-1">{{ result.both_count }}</span>
+            </span>
+            <span class="flex items-center">
+                <span class="w-3 h-3 rounded-full bg-orange-500 mr-2"></span>
+                Rules Only: <span class="font-semibold ml-1">{{ result.rule_only_count }}</span>
+            </span>
+            <span class="flex items-center">
+                <span class="w-3 h-3 rounded-full bg-yellow-500 mr-2"></span>
+                AI Only: <span class="font-semibold ml-1">{{ result.ai_only_count }}</span>
+            </span>
+        </div>
+    </div>
+
+    <!-- Flagged Terms Table -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+        <div class="px-5 py-4 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3">
+            <h2 class="font-semibold text-gray-800">Flagged Terms (sorted by priority)</h2>
+            <div class="flex space-x-2 text-sm" id="filter-buttons">
+                <button data-filter="all"
+                        class="px-3 py-1 rounded-full bg-gray-800 text-white transition-colors">
+                    All ({{ result.flagged_terms|length }})
+                </button>
+                <button data-filter="both"
+                        class="px-3 py-1 rounded-full bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors">
+                    Both ({{ result.both_count }})
+                </button>
+                <button data-filter="rules"
+                        class="px-3 py-1 rounded-full bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors">
+                    Rules ({{ result.rule_only_count }})
+                </button>
+                <button data-filter="ai"
+                        class="px-3 py-1 rounded-full bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors">
+                    AI ({{ result.ai_only_count }})
+                </button>
+            </div>
+        </div>
+
+        {% if result.flagged_terms %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-gray-50 text-left text-xs text-gray-500 uppercase tracking-wider">
+                    <tr>
+                        <th class="px-4 py-3">#</th>
+                        <th class="px-4 py-3">Search Term</th>
+                        <th class="px-4 py-3">Clicks</th>
+                        <th class="px-4 py-3">Cost</th>
+                        <th class="px-4 py-3">Conv</th>
+                        <th class="px-4 py-3">CTR</th>
+                        <th class="px-4 py-3">CPC</th>
+                        <th class="px-4 py-3">Flags</th>
+                        <th class="px-4 py-3">AI Verdict</th>
+                        <th class="px-4 py-3">Details</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                {% for ft in result.flagged_terms %}
+                    {% set has_rule = ft.rule_details|length > 0 %}
+                    {% set has_ai = ft.ai_verdict is not none and ft.ai_verdict.value != 'relevant' %}
+                    {% if has_rule and has_ai %}
+                        {% set category = "both" %}
+                        {% set row_bg = "bg-red-50" %}
+                    {% elif has_rule %}
+                        {% set category = "rules" %}
+                        {% set row_bg = "bg-orange-50" %}
+                    {% else %}
+                        {% set category = "ai" %}
+                        {% set row_bg = "" %}
+                    {% endif %}
+                    <tr class="{{ row_bg }} hover:bg-gray-50 transition-colors" data-category="{{ category }}">
+                        <td class="px-4 py-3 text-gray-400">{{ loop.index }}</td>
+                        <td class="px-4 py-3 font-mono text-xs font-medium text-gray-900">
+                            {{ ft.search_term }}
+                        </td>
+                        <td class="px-4 py-3">{{ ft.clicks }}</td>
+                        <td class="px-4 py-3">${{ "%.2f"|format(ft.cost) }}</td>
+                        <td class="px-4 py-3">{{ ft.conversions }}</td>
+                        <td class="px-4 py-3">{{ "%.1f"|format(ft.ctr * 100) }}%</td>
+                        <td class="px-4 py-3">${{ "%.2f"|format(ft.avg_cpc) }}</td>
+                        <td class="px-4 py-3">
+                            {% for reason in ft.reasons %}
+                            <span class="inline-block px-2 py-0.5 rounded text-xs mb-0.5
+                                {% if reason.value == 'high_cost_zero_conversions' %}bg-red-100 text-red-700
+                                {% elif reason.value == 'ai_irrelevant' %}bg-purple-100 text-purple-700
+                                {% elif reason.value == 'ai_borderline' %}bg-yellow-100 text-yellow-700
+                                {% elif reason.value == 'low_ctr' %}bg-orange-100 text-orange-700
+                                {% elif reason.value == 'high_cpc' %}bg-amber-100 text-amber-700
+                                {% elif reason.value == 'low_conversion_rate' %}bg-rose-100 text-rose-700
+                                {% endif %}">
+                                {{ reason.value|replace("_", " ")|title }}
+                            </span>
+                            {% endfor %}
+                        </td>
+                        <td class="px-4 py-3">
+                            {% if ft.ai_verdict %}
+                            <span class="font-medium
+                                {% if ft.ai_verdict.value == 'irrelevant' %}text-red-600
+                                {% elif ft.ai_verdict.value == 'borderline' %}text-yellow-600
+                                {% else %}text-green-600{% endif %}">
+                                {{ ft.ai_verdict.value|title }}
+                            </span>
+                            {% else %}
+                                <span class="text-gray-300">--</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-4 py-3 text-xs text-gray-500 max-w-xs">
+                            <span class="block truncate"
+                                  title="{{ ft.ai_explanation or '' }}{{ ' | ' if ft.ai_explanation and ft.rule_details else '' }}{{ ft.rule_details|join('; ') }}">
+                                {{ ft.ai_explanation or ft.rule_details|join('; ') }}
+                            </span>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="px-5 py-12 text-center text-gray-500">
+            No terms were flagged. All search terms look good!
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Export Section -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <h2 class="font-semibold text-gray-800 mb-4">Export to Google Sheets</h2>
+
+        {% if sheet_url is defined and sheet_url %}
+        <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
+            <p class="text-green-800">
+                Exported successfully!
+                <a href="{{ sheet_url }}" target="_blank" rel="noopener noreferrer"
+                   class="underline font-medium hover:text-green-900">
+                    Open Google Sheet &rarr;
+                </a>
+            </p>
+        </div>
+        {% endif %}
+
+        {% if result.flagged_terms %}
+        <form action="/export" method="POST" class="flex flex-col sm:flex-row items-end gap-4">
+            <div class="flex-1 w-full">
+                <label class="block text-sm font-medium text-gray-700 mb-1">
+                    Client / Account Name <span class="text-gray-400">(optional)</span>
+                </label>
+                <input type="text" name="client_name"
+                       placeholder="e.g., Acme Plumbing"
+                       class="w-full rounded-lg border-gray-300 text-sm
+                              focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <button type="submit"
+                    class="bg-green-600 text-white py-2.5 px-6 rounded-lg
+                           font-medium hover:bg-green-700 transition-colors
+                           focus:ring-2 focus:ring-green-500 focus:ring-offset-2
+                           whitespace-nowrap">
+                Export to Google Sheets
+            </button>
+        </form>
+        {% else %}
+        <p class="text-gray-500">No flagged terms to export.</p>
+        {% endif %}
+    </div>
+
+    <!-- Start Over -->
+    <div class="text-center">
+        <a href="/" class="text-sm text-gray-500 hover:text-gray-700 underline">
+            Start over with a new file
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+.env
+service_account.json
+__pycache__/
+*.pyc
+flask_session/
+.venv/
+*.egg-info/
+dist/
+build/

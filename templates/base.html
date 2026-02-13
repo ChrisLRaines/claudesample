@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Search Query Analyzer{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <nav class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+            <a href="/" class="text-xl font-semibold text-gray-800">
+                Search Query Analyzer
+            </a>
+            <div class="flex space-x-2 text-sm text-gray-400">
+                <span class="{% block step_upload %}{% endblock %} px-3 py-1 rounded-full">1. Upload</span>
+                <span class="self-center">&rarr;</span>
+                <span class="{% block step_configure %}{% endblock %} px-3 py-1 rounded-full">2. Configure</span>
+                <span class="self-center">&rarr;</span>
+                <span class="{% block step_results %}{% endblock %} px-3 py-1 rounded-full">3. Results</span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 py-8">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="mb-4 p-4 rounded-lg
+                {% if category == 'error' %}bg-red-50 text-red-800 border border-red-200
+                {% elif category == 'success' %}bg-green-50 text-green-800 border border-green-200
+                {% else %}bg-blue-50 text-blue-800 border border-blue-200{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

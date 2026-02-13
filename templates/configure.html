@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Configure - Search Query Analyzer{% endblock %}
+{% block step_upload %}text-green-600{% endblock %}
+{% block step_configure %}font-bold text-blue-600 bg-blue-50{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <h1 class="text-2xl font-bold text-gray-900 mb-2">Configure Analysis Rules</h1>
+    <p class="text-gray-600 mb-6">
+        <span class="font-semibold">{{ term_count }}</span> search terms parsed from
+        <span class="font-mono text-sm bg-gray-100 px-2 py-0.5 rounded">{{ filename }}</span>.
+        Adjust the thresholds below to control what gets flagged.
+    </p>
+
+    <form action="/analyze" method="POST" class="space-y-6">
+        <!-- Volume Filters -->
+        <fieldset class="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
+            <legend class="text-lg font-semibold text-gray-800 px-2">Volume Filters</legend>
+            <p class="text-sm text-gray-500 mb-4">
+                Terms below these thresholds are skipped entirely (not enough data to judge).
+            </p>
+            <div class="grid grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Minimum Clicks</label>
+                    <input type="number" name="min_clicks"
+                           value="{{ defaults.DEFAULT_MIN_CLICKS }}"
+                           min="0" step="1"
+                           class="w-full rounded-lg border-gray-300 text-sm
+                                  focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Minimum Impressions</label>
+                    <input type="number" name="min_impressions"
+                           value="{{ defaults.DEFAULT_MIN_IMPRESSIONS }}"
+                           min="0" step="1"
+                           class="w-full rounded-lg border-gray-300 text-sm
+                                  focus:ring-blue-500 focus:border-blue-500">
+                </div>
+            </div>
+        </fieldset>
+
+        <!-- Performance Rules -->
+        <fieldset class="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
+            <legend class="text-lg font-semibold text-gray-800 px-2">Performance Rules</legend>
+            <p class="text-sm text-gray-500 mb-4">
+                Terms that breach these thresholds will be flagged for review.
+            </p>
+            <div class="grid grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                        Max Cost with Zero Conversions ($)
+                    </label>
+                    <input type="number" name="max_cost_zero_conv"
+                           value="{{ defaults.DEFAULT_MAX_COST_ZERO_CONV }}"
+                           min="0" step="0.50"
+                           class="w-full rounded-lg border-gray-300 text-sm
+                                  focus:ring-blue-500 focus:border-blue-500">
+                    <p class="text-xs text-gray-400 mt-1">
+                        Flag terms spending more than this with 0 conversions
+                    </p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                        Minimum CTR (%)
+                    </label>
+                    <input type="number" name="min_ctr"
+                           value="{{ (defaults.DEFAULT_MIN_CTR * 100)|round(1) }}"
+                           min="0" max="100" step="0.1"
+                           class="w-full rounded-lg border-gray-300 text-sm
+                                  focus:ring-blue-500 focus:border-blue-500">
+                    <p class="text-xs text-gray-400 mt-1">
+                        Flag terms with CTR below this (requires 10+ clicks)
+                    </p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                        Maximum Avg. CPC ($)
+                    </label>
+                    <input type="number" name="max_cpc"
+                           value="{{ defaults.DEFAULT_MAX_CPC }}"
+                           min="0" step="0.50"
+                           class="w-full rounded-lg border-gray-300 text-sm
+                                  focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                        Minimum Conversion Rate (%)
+                    </label>
+                    <input type="number" name="min_conv_rate"
+                           value="{{ (defaults.DEFAULT_MIN_CONV_RATE * 100)|round(1) }}"
+                           min="0" max="100" step="0.1"
+                           class="w-full rounded-lg border-gray-300 text-sm
+                                  focus:ring-blue-500 focus:border-blue-500">
+                    <p class="text-xs text-gray-400 mt-1">
+                        Flag terms with conv rate below this (requires 20+ clicks)
+                    </p>
+                </div>
+            </div>
+
+            <!-- Advanced: click thresholds for CTR/conv rules -->
+            <details class="mt-4">
+                <summary class="text-sm text-gray-500 cursor-pointer hover:text-gray-700">
+                    Advanced: click thresholds for rules
+                </summary>
+                <div class="grid grid-cols-2 gap-6 mt-3 pl-4 border-l-2 border-gray-100">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">
+                            Min Clicks for CTR Rule
+                        </label>
+                        <input type="number" name="min_clicks_for_ctr_rule"
+                               value="10" min="1" step="1"
+                               class="w-full rounded-lg border-gray-300 text-sm
+                                      focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">
+                            Min Clicks for Conv Rate Rule
+                        </label>
+                        <input type="number" name="min_clicks_for_conv_rule"
+                               value="20" min="1" step="1"
+                               class="w-full rounded-lg border-gray-300 text-sm
+                                      focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                </div>
+            </details>
+        </fieldset>
+
+        <!-- AI Analysis Toggle -->
+        <fieldset class="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
+            <legend class="text-lg font-semibold text-gray-800 px-2">AI Analysis</legend>
+            <label class="flex items-center space-x-3">
+                <input type="checkbox" name="use_ai" checked
+                       class="h-5 w-5 text-blue-600 rounded border-gray-300
+                              focus:ring-blue-500">
+                <span class="text-gray-700 font-medium">
+                    Enable Claude AI semantic relevance analysis
+                </span>
+            </label>
+            <p class="text-sm text-gray-500 mt-2 ml-8">
+                Uses your business description to evaluate each query's relevance.
+                Adds processing time proportional to the number of terms.
+            </p>
+        </fieldset>
+
+        <button type="submit" id="analyze-btn"
+                class="w-full bg-blue-600 text-white py-3 px-6 rounded-lg
+                       font-medium hover:bg-blue-700 transition-colors
+                       focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+            Run Analysis
+        </button>
+    </form>
+</div>
+{% endblock %}
