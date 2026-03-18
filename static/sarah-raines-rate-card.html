@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sarah Raines – UGC Rate Card</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─── Reset & page setup ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:   #FAF7F2;
+      --warm:    #F2EDE4;
+      --accent:  #C9876A;      /* warm terracotta */
+      --accent2: #E8C4A8;      /* soft peach */
+      --dark:    #1E1916;
+      --mid:     #5C4F44;
+      --light:   #9B8F83;
+      --rule:    #DDD5CA;
+    }
+
+    html, body {
+      width: 210mm;            /* A4 */
+      background: #e5e5e5;
+      font-family: 'DM Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── Page shell ─── */
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      background: var(--cream);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ─── Decorative blobs ─── */
+    .blob-tl {
+      position: absolute;
+      top: -60px; left: -60px;
+      width: 260px; height: 260px;
+      background: radial-gradient(circle, var(--accent2) 0%, transparent 70%);
+      opacity: .45;
+      border-radius: 50%;
+    }
+    .blob-br {
+      position: absolute;
+      bottom: -80px; right: -60px;
+      width: 320px; height: 320px;
+      background: radial-gradient(circle, var(--accent2) 0%, transparent 70%);
+      opacity: .35;
+      border-radius: 50%;
+    }
+    .stripe-top {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 100%);
+    }
+    .stripe-bottom {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--accent2) 0%, var(--accent) 100%);
+    }
+
+    /* ─── Inner content wrapper ─── */
+    .inner {
+      position: relative;
+      z-index: 1;
+      padding: 44px 52px 44px 52px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    /* ─── HEADER ─── */
+    .header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: start;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+    .header-text {}
+    .eyebrow {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 52px;
+      font-weight: 300;
+      line-height: 1;
+      color: var(--dark);
+      letter-spacing: -.02em;
+    }
+    h1 span {
+      font-style: italic;
+      color: var(--accent);
+    }
+    .tagline {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 300;
+      color: var(--mid);
+      letter-spacing: .03em;
+    }
+
+    /* ─── Photo placeholder ─── */
+    .photo-wrap {
+      flex-shrink: 0;
+    }
+    .photo-box {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: var(--warm);
+      border: 3px solid var(--accent2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--light);
+    }
+    .photo-box svg {
+      width: 32px; height: 32px;
+      opacity: .6;
+    }
+    .photo-box span {
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    /* ─── Divider ─── */
+    .rule {
+      border: none;
+      border-top: 1px solid var(--rule);
+      margin: 0 0 24px 0;
+    }
+
+    /* ─── About ─── */
+    .about {
+      background: var(--warm);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 16px 22px;
+      margin-bottom: 28px;
+    }
+    .about p {
+      font-size: 12.5px;
+      line-height: 1.75;
+      color: var(--mid);
+      font-weight: 300;
+    }
+    .about strong {
+      color: var(--dark);
+      font-weight: 500;
+    }
+
+    /* ─── Section label ─── */
+    .section-label {
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    /* ─── Rates grid ─── */
+    .rates-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .rate-card {
+      background: #fff;
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      padding: 20px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+    .rate-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+    .rate-card.featured {
+      border-color: var(--accent2);
+      background: linear-gradient(135deg, #fff 60%, #FDF3ED 100%);
+    }
+    .rate-type {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 19px;
+      font-weight: 500;
+      color: var(--dark);
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+    .rate-desc {
+      font-size: 10.5px;
+      color: var(--light);
+      font-weight: 300;
+      margin-bottom: 14px;
+      letter-spacing: .02em;
+    }
+    .rate-price {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 38px;
+      font-weight: 600;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .rate-price sup {
+      font-size: 18px;
+      vertical-align: super;
+      font-weight: 400;
+    }
+    .rate-unit {
+      font-size: 10px;
+      color: var(--light);
+      margin-top: 3px;
+      font-weight: 300;
+      letter-spacing: .04em;
+    }
+    .rate-tag {
+      position: absolute;
+      top: 14px; right: 14px;
+      background: var(--accent2);
+      color: var(--accent);
+      font-size: 8.5px;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 20px;
+    }
+
+    /* ─── What's included ─── */
+    .includes-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .includes-box {
+      background: var(--warm);
+      border-radius: 10px;
+      padding: 16px 20px;
+    }
+    .includes-box .box-title {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--dark);
+      margin-bottom: 10px;
+    }
+    .includes-box ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .includes-box ul li {
+      font-size: 11.5px;
+      color: var(--mid);
+      font-weight: 300;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.4;
+    }
+    .includes-box ul li::before {
+      content: '✦';
+      color: var(--accent);
+      font-size: 8px;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    /* ─── Footer / social ─── */
+    .footer {
+      margin-top: auto;
+      padding-top: 20px;
+      border-top: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 16px;
+    }
+    .social-handles {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .handle-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .handle-platform {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--light);
+      width: 64px;
+    }
+    .handle-value {
+      font-size: 12px;
+      color: var(--dark);
+      font-weight: 400;
+    }
+    .handle-dot {
+      width: 4px; height: 4px;
+      background: var(--accent);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .cta-box {
+      text-align: right;
+    }
+    .cta-box p {
+      font-size: 10px;
+      color: var(--light);
+      font-weight: 300;
+      margin-bottom: 4px;
+      letter-spacing: .04em;
+    }
+    .cta-box .email-cta {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 14px;
+      font-style: italic;
+      color: var(--accent);
+    }
+    .watermark {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 8.5px;
+      color: var(--rule);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    /* ─── Print styles ─── */
+    @media print {
+      html, body { background: none; }
+      .page { box-shadow: none; }
+    }
+
+    @page {
+      size: A4;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+  <div class="stripe-top"></div>
+  <div class="stripe-bottom"></div>
+  <div class="blob-tl"></div>
+  <div class="blob-br"></div>
+
+  <div class="inner">
+
+    <!-- HEADER -->
+    <div class="header">
+      <div class="header-text">
+        <p class="eyebrow">UGC Creator &nbsp;·&nbsp; Rate Card 2025</p>
+        <h1>Sarah <span>Raines</span></h1>
+        <p class="tagline">Home &amp; Lifestyle &nbsp;|&nbsp; Authentic, Story-Driven Content That Converts</p>
+      </div>
+      <div class="photo-wrap">
+        <div class="photo-box">
+          <!-- Replace with <img src="your-photo.jpg" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"> -->
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M4 20c0-4 3.582-7 8-7s8 3 8 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <span>Add your<br/>photo here</span>
+        </div>
+      </div>
+    </div>
+
+    <hr class="rule" />
+
+    <!-- ABOUT -->
+    <div class="about">
+      <p>
+        Hi, I'm <strong>Sarah Raines</strong> — a UGC creator specializing in <strong>home, lifestyle, and family content</strong>.
+        I create relatable, scroll-stopping videos and photos that feel genuine because they are.
+        My content lives inside real homes, real routines, and real moments — making it the
+        perfect fit for brands that want to connect with everyday consumers.
+        I partner with brands on a <strong>usage-rights basis</strong>, delivering
+        polished, brand-ready assets you can deploy across paid ads, organic social, and email.
+      </p>
+    </div>
+
+    <!-- RATES -->
+    <p class="section-label">Services &amp; Pricing</p>
+    <div class="rates-grid">
+
+      <div class="rate-card featured">
+        <span class="rate-tag">Most Popular</span>
+        <p class="rate-type">Short Form Video</p>
+        <p class="rate-desc">15 – 30 seconds &nbsp;·&nbsp; Vertical format</p>
+        <p class="rate-price"><sup>$</sup>150</p>
+        <p class="rate-unit">per video</p>
+      </div>
+
+      <div class="rate-card">
+        <p class="rate-type">Long Form Video</p>
+        <p class="rate-desc">45 – 60 seconds &nbsp;·&nbsp; Vertical format</p>
+        <p class="rate-price"><sup>$</sup>200</p>
+        <p class="rate-unit">per video</p>
+      </div>
+
+      <div class="rate-card">
+        <p class="rate-type">B-Roll Footage</p>
+        <p class="rate-desc">Lifestyle clips &nbsp;·&nbsp; No voiceover</p>
+        <p class="rate-price"><sup>$</sup>150</p>
+        <p class="rate-unit">per clip</p>
+      </div>
+
+      <div class="rate-card">
+        <p class="rate-type">Photo Pack</p>
+        <p class="rate-desc">Styled product or lifestyle shots</p>
+        <p class="rate-price"><sup>$</sup>75</p>
+        <p class="rate-unit">pack of 5 photos</p>
+      </div>
+
+    </div>
+
+    <!-- WHAT'S INCLUDED / ADD-ONS -->
+    <div class="includes-row">
+      <div class="includes-box">
+        <p class="box-title">Every Deliverable Includes</p>
+        <ul>
+          <li>Full usage rights for paid &amp; organic</li>
+          <li>1 revision round included</li>
+          <li>Delivered within 5–7 business days</li>
+          <li>Raw + edited files on request</li>
+        </ul>
+      </div>
+      <div class="includes-box">
+        <p class="box-title">Add-Ons Available</p>
+        <ul>
+          <li>Rush delivery (48 hrs) — +$50</li>
+          <li>Additional revision rounds — +$25 ea.</li>
+          <li>Extended exclusivity window</li>
+          <li>Bundle discounts for 3+ deliverables</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- FOOTER / SOCIAL -->
+    <div class="footer">
+      <div class="social-handles">
+        <div class="handle-row">
+          <span class="handle-platform">Instagram</span>
+          <span class="handle-dot"></span>
+          <span class="handle-value">@sarahshomefinds</span>
+        </div>
+        <div class="handle-row">
+          <span class="handle-platform">TikTok</span>
+          <span class="handle-dot"></span>
+          <span class="handle-value">@sarahshomefinds</span>
+        </div>
+        <div class="handle-row">
+          <span class="handle-platform">Website</span>
+          <span class="handle-dot"></span>
+          <span class="handle-value">sarahrainescontent.com</span>
+        </div>
+      </div>
+
+      <div class="cta-box">
+        <p>Ready to work together?</p>
+        <p class="email-cta">Let's create something beautiful.</p>
+      </div>
+    </div>
+
+    <p class="watermark">sarahrainescontent.com &nbsp;·&nbsp; All rates in USD &nbsp;·&nbsp; Prices valid through 2025</p>
+
+  </div><!-- /inner -->
+</div><!-- /page -->
+</body>
+</html>
